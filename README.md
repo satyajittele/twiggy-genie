@@ -14,7 +14,7 @@ private shortcuts. It is an MCP client of the same server that outside assistant
 
 | What | How |
 |---|---|
-| Website | `demo@twiggy.test` / `twiggy-demo`, or the "Try the demo account" button. Vegetarian, allergic to peanuts, Bengaluru, budget ₹500. The cart and profile reset at every demo login. |
+| Website | `demo@twiggy.test` / `twiggy-demo`, or the "Try the demo account" button. Vegetarian, allergic to peanuts, Bengaluru, budget ₹500. Every demo login starts empty: cart, orders and profile are reset. |
 | MCP or API | `POST /api/eval/token`, see below |
 
 ## Get an MCP test token

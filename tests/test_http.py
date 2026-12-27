@@ -152,6 +152,11 @@ async def test_the_demo_login_starts_clean_every_time(http):
     for _ in range(2):
         assert (await http.post("/api/auth/login", json=DEMO_LOGIN)).status_code == 200
         assert (await http.get("/api/cart")).json()["items"] == []
+        assert (await http.get("/api/orders")).json()["orders"] == []
+        await http.post("/api/cart/items", json={"dish_id": "D0001"})
+        preview = (await http.post("/api/orders/preview")).json()
+        order = await http.post("/api/orders", json={"confirmation_id": preview["confirmation_id"]})
+        assert order.json()["status"] == "PLACED"
         assert len((await http.post("/api/cart/items", json={"dish_id": "D0001"})).json()["items"]) == 1
     assert (await http.get("/api/me")).json()["user"]["address"] == "12, 100 Feet Road, Indiranagar, Bengaluru"
 

@@ -12,10 +12,13 @@ PROFILE = {
 
 
 async def reset_demo(user: User) -> User:
-    """Every demo login starts clean, whatever the previous visitor changed. Orders are kept."""
+    """Every demo login starts empty, whatever the previous visitor changed or ordered."""
     if user.email != DEMO_LOGIN["email"]:
         return user
-    await db.fetch("DELETE FROM cart_items WHERE user_id = $1", user.id)
+    async with db.transaction() as tx:
+        await tx.execute("SELECT 1 FROM users WHERE id = $1 FOR UPDATE", user.id)  # waits for an order in progress
+        for table in ("cart_items", "group_links", "confirmations", "orders"):  # confirmations point to orders
+            await tx.execute(f"DELETE FROM {table} WHERE user_id = $1", user.id)
     return await update_profile(user, Profile(**PROFILE))
 
 
