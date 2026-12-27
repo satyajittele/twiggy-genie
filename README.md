@@ -191,7 +191,7 @@ cannot be verified, so Genie warns about them.
 
 | Tool | Used for |
 |---|---|
-| Claude Code | Helped design the system, and wrote the code, tests, evals and documents, including the move from TypeScript to Python |
+| Claude Code | Helped design the system, and wrote the code, tests, evals and documents |
 | Gemini / Groq (at runtime) | Genie's language model |
 
 <!-- TODO: add in your own words what you reviewed, tested and changed yourself. -->
