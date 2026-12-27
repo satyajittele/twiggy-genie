@@ -3,8 +3,8 @@
 Order food by chatting, from Twiggy's own web agent (Genie) or from any MCP-capable assistant.
 Built with Python (FastAPI, MCP SDK, Postgres) and a React website.
 
-- **Live app:** `https://YOUR-APP.onrender.com` <!-- TODO: replace after deploying -->
-- **MCP endpoint:** `https://YOUR-APP.onrender.com/mcp` (Streamable HTTP, bearer token per user)
+- **Live app:** `https://twiggy-genie-2aje.onrender.com`
+- **MCP endpoint:** `https://twiggy-genie-2aje.onrender.com/mcp` (Streamable HTTP, bearer token per user)
 - **Design and trade-offs:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 Three pieces run in one Python process: the Commerce API, the MCP server, and Genie. Genie has no
@@ -20,7 +20,7 @@ private shortcuts. It is an MCP client of the same server that outside assistant
 ## Get an MCP test token
 
 ```bash
-curl -X POST https://YOUR-APP.onrender.com/api/eval/token \
+curl -X POST https://twiggy-genie-2aje.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # {"token":"twg_..."}
@@ -32,7 +32,7 @@ Signed-in users can also create a token under **Connect an assistant** on the we
 **MCP Inspector**
 
 ```bash
-npx @modelcontextprotocol/inspector --cli https://YOUR-APP.onrender.com/mcp \
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-2aje.onrender.com/mcp \
   --transport http --header "Authorization: Bearer twg_..." --method tools/list
 ```
 
@@ -40,7 +40,7 @@ npx @modelcontextprotocol/inspector --cli https://YOUR-APP.onrender.com/mcp \
 
 ```json
 { "mcpServers": { "twiggy": {
-  "url": "https://YOUR-APP.onrender.com/mcp",
+  "url": "https://twiggy-genie-2aje.onrender.com/mcp",
   "headers": { "Authorization": "Bearer twg_..." } } } }
 ```
 
@@ -49,7 +49,7 @@ npx @modelcontextprotocol/inspector --cli https://YOUR-APP.onrender.com/mcp \
 ```json
 { "mcpServers": { "twiggy": {
   "command": "npx",
-  "args": ["-y", "mcp-remote", "https://YOUR-APP.onrender.com/mcp", "--header", "Authorization:${AUTH}"],
+  "args": ["-y", "mcp-remote", "https://twiggy-genie-2aje.onrender.com/mcp", "--header", "Authorization:${AUTH}"],
   "env": { "AUTH": "Bearer twg_..." } } } }
 ```
 
@@ -89,8 +89,8 @@ Copy `.env.example` to `.env` to add an LLM key. Without one, Genie uses its rul
 |---|---|
 | `python -m pytest -q` | 105 tests: rules, commerce, MCP over HTTP, agent with a misbehaving fake LLM |
 | `python -m evals.run` | Runs the eval on a throwaway local server. Add a URL to test a live link, `--rpm 13` to stay inside a free LLM quota |
-| `python -m evals.smoke https://YOUR-APP` | Checks the required contract on a live link in a few seconds |
-| `python -m evals.try_chat https://YOUR-APP "message" "message"` | Prints one conversation with Genie |
+| `python -m evals.smoke https://twiggy-genie-2aje.onrender.com` | Checks the required contract on a live link in a few seconds |
+| `python -m evals.try_chat https://twiggy-genie-2aje.onrender.com "message" "message"` | Prints one conversation with Genie |
 
 The REST API is documented at `/docs`.
 
