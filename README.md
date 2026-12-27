@@ -1,7 +1,7 @@
 # Twiggy Genie
 
 Order food by chatting, from Twiggy's own web agent (Genie) or from any MCP-capable assistant.
-Built with Python (FastAPI, MCP SDK, Postgres) with a React website.
+Built with Python (FastAPI, MCP SDK, Postgres) and a React website.
 
 - **Live app:** `https://YOUR-APP.onrender.com` <!-- TODO: replace after deploying -->
 - **MCP endpoint:** `https://YOUR-APP.onrender.com/mcp` (Streamable HTTP, bearer token per user)
