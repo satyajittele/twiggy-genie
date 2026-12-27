@@ -129,7 +129,7 @@ are cooked in parallel.
 | One process for API, MCP and agent | One deploy, no network between agent and tools | Parts cannot scale separately |
 | Python server, React website | Official MCP SDK and typed schemas from Python types, and a responsive chat page | Two languages, and Node is needed to build the website |
 | Stateless MCP with JSON answers | Survives restarts, works with simple clients | No server-initiated messages |
-| Bearer tokens instead of OAuth | Matches the brief, easy to test | Claude's web connector needs OAuth, so Claude Desktop uses `mcp-remote` |
+| Bearer tokens instead of OAuth | Matches the required contract, easy to test | Claude's web connector needs OAuth, so Claude Desktop uses `mcp-remote` |
 | Rule planner as fallback | The live link works when a free LLM quota runs out | A second planner to maintain, with a narrower understanding |
 | Own agent loop instead of a framework | The gates are visible in one file | Retries and streaming are our own code |
 | PGlite locally, Supabase Postgres in production | No Postgres to install, same SQL and same driver | The local one is a single connection, so it cannot show pool problems |

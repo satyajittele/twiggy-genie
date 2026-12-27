@@ -1,7 +1,7 @@
 # Twiggy Genie
 
 Order food by chatting, from Twiggy's own web agent (Genie) or from any MCP-capable assistant.
-Built for India AI Open, Round 2, AI Engineer (Build). Python (FastAPI, MCP SDK, Postgres) with a React website.
+Built with Python (FastAPI, MCP SDK, Postgres) with a React website.
 
 - **Live app:** `https://YOUR-APP.onrender.com` <!-- TODO: replace after deploying -->
 - **MCP endpoint:** `https://YOUR-APP.onrender.com/mcp` (Streamable HTTP, bearer token per user)
@@ -191,7 +191,7 @@ cannot be verified, so Genie warns about them.
 
 | Tool | Used for |
 |---|---|
-| Claude Code (Claude Opus) | Analysed the dataset, proposed the architecture, and wrote the code, tests, eval scripts and these documents from the official brief. The first version of the server was TypeScript. Claude Code then moved it to Python, with the tests and evals as the safety net |
+| Claude Code | Helped design the system, and wrote the code, tests, evals and documents, including the move from TypeScript to Python |
 | Gemini / Groq (at runtime) | Genie's language model |
 
 <!-- TODO: add in your own words what you reviewed, tested and changed yourself. -->
