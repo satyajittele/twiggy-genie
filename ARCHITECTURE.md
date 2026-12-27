@@ -94,6 +94,8 @@ plain question ("do you have manchurian?") gets a list of choices and leaves the
 - **Chat can only tighten.** "No peanuts" is read from the message by code and added to every later tool call,
   even if the model leaves it out. A chat message can never loosen the profile.
 - **MCP tokens cannot edit the profile.** Otherwise an assistant could be talked into removing an allergy.
+- **MCP tokens are short-lived.** They work for one day and can be cancelled on the website, with immediate effect. Tokens
+  from `/api/eval/token` last 60 days, because those test users have no login to create a new one with.
 - **Offers come from tools.** When nothing matches, `search_restaurants` returns the closest dishes that exist and are
   safe, and code writes that list into the reply. Questions like "suggest a dessert" are answered by code from a search.
   The evals showed that a model left to itself invents dishes.

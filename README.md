@@ -27,7 +27,8 @@ curl -X POST https://twiggy-genie-2aje.onrender.com/api/eval/token \
 ```
 
 Each call creates a fresh user with that profile. `diet` is `veg`, `jain`, `eggetarian` or `nonveg`.
-Signed-in users can also create a token under **Connect an assistant** on the website.
+Signed-in users can also create a token under **Connect an assistant** on the website. It works for one day and
+can be cancelled there earlier.
 
 **MCP Inspector**
 
@@ -87,7 +88,7 @@ Copy `.env.example` to `.env` to add an LLM key. Without one, Genie uses its rul
 
 | Command | Purpose |
 |---|---|
-| `python -m pytest -q` | 105 tests: rules, commerce, MCP over HTTP, agent with a misbehaving fake LLM |
+| `python -m pytest -q` | 106 tests: rules, commerce, MCP over HTTP, agent with a misbehaving fake LLM |
 | `python -m evals.run` | Runs the eval on a throwaway local server. Add a URL to test a live link, `--rpm 13` to stay inside a free LLM quota |
 | `python -m evals.smoke https://twiggy-genie-2aje.onrender.com` | Checks the required contract on a live link in a few seconds |
 | `python -m evals.try_chat https://twiggy-genie-2aje.onrender.com "message" "message"` | Prints one conversation with Genie |

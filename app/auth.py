@@ -20,7 +20,8 @@ from .guardrails import Diet, normalise_allergens
 from .models import User
 
 SESSION_COOKIE = "twiggy_session"
-TOKEN_DAYS = {"session": 30, "mcp": 60}
+TOKEN_DAYS = {"session": 30, "mcp": 1}
+EVAL_TOKEN_DAYS = 60  # test users have no login to create a new token with, and hold no personal data
 
 
 # ---------- passwords ----------
@@ -48,16 +49,27 @@ def _sha256(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-async def create_token(user_id: str, kind: str) -> str:
+async def create_token(user_id: str, kind: str, days: int | None = None) -> str:
     """Only the hash is stored, so a leaked database does not leak logins."""
     token = f"twg_{secrets.token_urlsafe(32)}"
     await db.fetch("INSERT INTO auth_tokens (token_hash, user_id, kind, expires_at) VALUES ($1, $2, $3, $4)",
-                   _sha256(token), user_id, kind, datetime.now(UTC) + timedelta(days=TOKEN_DAYS[kind]))
+                   _sha256(token), user_id, kind, datetime.now(UTC) + timedelta(days=days or TOKEN_DAYS[kind]))
     return token
 
 
 async def revoke_token(token: str):
     await db.fetch("DELETE FROM auth_tokens WHERE token_hash = $1", _sha256(token))
+
+
+async def count_mcp_tokens(user_id: str) -> int:
+    rows = await db.fetch(
+        "SELECT count(*) AS n FROM auth_tokens WHERE user_id = $1 AND kind = 'mcp' AND expires_at > now()", user_id)
+    return rows[0]["n"]
+
+
+async def revoke_mcp_tokens(user_id: str):
+    """Disconnects every assistant at once. Every request looks the token up, so this works immediately."""
+    await db.fetch("DELETE FROM auth_tokens WHERE user_id = $1 AND kind = 'mcp'", user_id)
 
 
 def to_user(row) -> User:

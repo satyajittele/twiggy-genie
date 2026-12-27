@@ -2,12 +2,15 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
+from datetime import timedelta
 
 import httpx
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
+from app import db
 from app.demo import DEMO_LOGIN
+from app.geo import AREAS
 
 from .conftest import pick
 
@@ -146,6 +149,32 @@ async def test_errors_have_one_shape(http):
         (await http.post("/api/chat", json={"message": "x" * 200_000}, headers=headers), 413, "TOO_LARGE"),
     ]:
         assert (response.status_code, response.json()["error"]["code"]) == (status, code)
+
+
+async def test_mcp_tokens_last_one_day_and_can_be_cancelled_early(http):
+    rpc = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+    form = {"email": "tokens@example.test", "password": "long-enough-1", "name": "Tara", "city": "Pune", "area": next(iter(AREAS["Pune"])),
+            "address": "1 Lane", "diet": "veg", "allergens": [], "budget": 500}
+    assert (await http.post("/api/auth/signup", json=form)).status_code == 201
+
+    async def new_token() -> dict:
+        return {"Authorization": f"Bearer {(await http.post('/api/mcp-token')).json()['token']}"}
+
+    async def works(headers: dict) -> bool:
+        return (await http.post("/mcp", json=rpc, headers=headers)).status_code == 200
+
+    first, second = await new_token(), await new_token()
+    assert await works(first) and await works(second)
+    [row] = await db.fetch("SELECT max(expires_at) - now() AS left FROM auth_tokens t JOIN users u ON u.id = t.user_id "
+                           "WHERE u.email = $1 AND kind = 'mcp'", form["email"])
+    assert timedelta(hours=23) < row["left"] <= timedelta(days=1)
+
+    async with httpx.AsyncClient(base_url=http.base_url) as assistant:  # without the website's cookie
+        assert (await assistant.delete("/api/mcp-token", headers=first)).status_code == 403
+    assert (await http.get("/api/mcp-token")).json() == {"active": 2}
+    assert (await http.delete("/api/mcp-token")).json() == {"active": 0}
+    assert not await works(first) and not await works(second)
+    assert (await http.get("/api/me")).status_code == 200, "the website login stays"
 
 
 async def test_the_demo_login_starts_clean_every_time(http):

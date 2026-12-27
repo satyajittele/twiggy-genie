@@ -111,7 +111,7 @@ async def meta() -> dict:
 async def eval_token(profile: auth.EvalProfile = auth.EvalProfile()) -> dict:
     """Contract for the automated tests: creates a fresh user and returns an MCP bearer token."""
     user = await auth.create_eval_user(profile)
-    return {"token": await auth.create_token(user.id, "mcp")}
+    return {"token": await auth.create_token(user.id, "mcp", auth.EVAL_TOKEN_DAYS)}
 
 
 @api.post("/auth/signup", status_code=201, dependencies=[rate_limit(10)])
@@ -148,6 +148,17 @@ async def update_profile(form: auth.Profile, session: OnWebsite) -> dict:
 @api.post("/mcp-token")
 async def mcp_token(session: OnWebsite) -> dict:
     return {"token": await auth.create_token(session.user.id, "mcp")}
+
+
+@api.get("/mcp-token")
+async def active_mcp_tokens(session: OnWebsite) -> dict:
+    return {"active": await auth.count_mcp_tokens(session.user.id)}
+
+
+@api.delete("/mcp-token")
+async def cancel_mcp_tokens(session: OnWebsite) -> dict:
+    await auth.revoke_mcp_tokens(session.user.id)
+    return {"active": 0}
 
 
 # ---------- commerce ----------

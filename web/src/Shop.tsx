@@ -173,7 +173,15 @@ function ProfileDialog({ user, meta, onClose, onSaved }: { user: User; meta: Met
 
 function ConnectDialog({ onClose }: { onClose: () => void }) {
   const [token, setToken] = useState('');
+  const [active, setActive] = useState(0);
+  const [cancelled, setCancelled] = useState(false);
   const [error, setError] = useState('');
+  const fail = (e: Error) => setError(e.message);
+  useEffect(() => { api('/mcp-token').then((r) => setActive(r.active)).catch(fail); }, []);
+  const create = () => api('/mcp-token', 'POST', {})
+    .then((r) => { setToken(r.token); setActive((n) => n + 1); setCancelled(false); }).catch(fail);
+  const cancel = () => api('/mcp-token', 'DELETE')
+    .then(() => { setToken(''); setActive(0); setCancelled(true); }).catch(fail);
   const url = `${location.origin}/mcp`;
   const setup = JSON.stringify({ mcpServers: { twiggy: { url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2);
   return (
@@ -183,13 +191,17 @@ function ConnectDialog({ onClose }: { onClose: () => void }) {
       {token ? (
         <>
           <label>Setup for Cursor (mcp.json)<textarea readOnly rows={10} value={setup} onFocus={(e) => e.target.select()} /></label>
-          <p className="warning">This token can order in your name. It is shown only once and works for 60 days.</p>
+          <p className="warning">This token can order in your name. It is shown only once and works for 1 day.</p>
         </>
       ) : (
-        <button className="primary" onClick={() => api('/mcp-token', 'POST', {}).then((r) => setToken(r.token)).catch((e) => setError(e.message))}>
-          Create access token
+        <button className="primary" onClick={create}>Create access token</button>
+      )}
+      {active > 0 && (
+        <button className="secondary" onClick={cancel}>
+          {active === 1 ? 'Cancel my active token' : `Cancel my ${active} active tokens`}
         </button>
       )}
+      {cancelled && <p role="status">Cancelled. Connected assistants can no longer use your account.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </Dialog>
   );
