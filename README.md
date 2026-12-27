@@ -194,4 +194,7 @@ cannot be verified, so Genie warns about them.
 | Claude Code | Helped design the system, and wrote the code, tests, evals and documents |
 | Gemini / Groq (at runtime) | Genie's language model |
 
-<!-- TODO: add in your own words what you reviewed, tested and changed yourself. -->
+**My part:** I chose Python for the server and Supabase for the database, and set up the database, the GitHub repo and the
+Render deployment. I tested the chat by hand in English and Hinglish. That is how I found that asking for "uthappa" kept
+adding Idli Sambar to the cart, and that the demo account still showed old test orders. Both were then fixed with Claude
+Code, and tests now cover them.
