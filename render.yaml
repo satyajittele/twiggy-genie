@@ -1,0 +1,21 @@
+# Render blueprint: New > Blueprint > pick this repo, then paste the secrets it asks for.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: python
+    plan: free
+    # Next to the database (Supabase in Ireland): one request needs several queries, so distance adds up.
+    region: frankfurt
+    # Node is only needed here, to build the website. The server itself is Python.
+    buildCommand: pip install -r requirements.txt && npm ci && npm run build
+    startCommand: python -m app
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# generated
+.venv/
+__pycache__/
+.pytest_cache/
+.pgdata/
+node_modules/
+dist/
+*.log
